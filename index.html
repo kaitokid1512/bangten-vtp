@@ -64,7 +64,7 @@ code{background:var(--card);padding:1px 6px;border-radius:4px;font:600 14px "Be 
       <div><b>Mỗi khách một dòng</b><code>Đại tá Nguyễn Văn A - Giám đốc …</code></div>
       <div><b>Hoặc 2 dòng, cách nhau 1 dòng trống</b>Dòng 1 là tên, dòng 2 là chức vụ</div>
       <div><b>Dán thẳng từ Excel</b>Cột tên và cột chức vụ cạnh nhau</div>
-      <div><b>Tự xử lý</b>Có quân hàm thì bỏ "Đồng chí"; còn lại ghi "ĐỒNG CHÍ"; "Ông/Bà", "Đại diện…" giữ nguyên; chỉ có tên công ty thì in tên công ty</div>
+      <div><b>Tự xử lý</b>Có quân hàm ghi "ĐỒNG CHÍ + quân hàm" (vd. ĐỒNG CHÍ ĐẠI TÁ); không có thì ghi "ĐỒNG CHÍ"; chức vụ giữ chữ thường như bạn gõ; "Ông/Bà", "Đại diện…" giữ nguyên; chỉ có tên công ty thì in tên công ty</div>
     </div>
     <textarea id="inp" aria-label="Danh sách khách" placeholder="Trung tá Phạm Đức Nguyên&#10;Trợ lý Phó Tổng Giám đốc Tập đoàn Công nghiệp - Viễn thông Quân đội&#10;&#10;Đồng chí Nguyễn Thành Sinh - Phó Chủ tịch UBND tỉnh Lào Cai&#10;Đại diện Công ty Quản lý tài sản Viettel"></textarea>
     <div class="row"><button class="pri" id="add">Thêm vào danh sách thẻ</button><button id="ex">Điền ví dụ</button></div>
@@ -73,7 +73,6 @@ code{background:var(--card);padding:1px 6px;border-radius:4px;font:600 14px "Be 
   <section class="step" id="s2">
     <h2><span class="n">2</span>Duyệt từng thẻ<span class="st" id="count"></span></h2>
     <div class="row" style="margin-top:4px">
-      <label class="ck"><input type="checkbox" id="sc" checked> Chức vụ cỡ 1.4 lần (bản đã chốt)</label>
       <button id="clear" style="margin-left:auto">Xoá hết</button>
     </div>
     <p id="empty">Chưa có thẻ nào. Dán danh sách ở bước 1 rồi bấm "Thêm".</p>
@@ -101,9 +100,9 @@ const FONT = b64(document.getElementById('fnt').textContent.trim());
 const YEL = [0.0392, 0, 0.9294, 0];
 const YEL_CSS = 'rgb(245,237,18)';
 const PH = 283.44, PW = 598.08;
-const L1 = { cx: 299.91, y: PH - 82.77, size: 35.046, tc: 0.24, max: 500 };
-const L2 = { cx: 300.06, y: PH - 162.98, size: 53.462, tc: 0, max: 530 };
-const T = { cx: 298.86, ys: [PH - 206.35, PH - 219.74], size: 11.162, tc: 0.13, max: 510 };
+const L1 = { cx: 299.2, y: PH - 82.77, size: 35.046, tc: 0.21, max: 500 };
+const L2 = { cx: 299.04, y: PH - 160.27, size: 45.075, tc: 0, max: 530 };
+const T = { cx: 299.04, y: PH - 207.29, size: 14.171, tc: 0.156, max: 510 };
 const RANKS = ['ĐẠI TƯỚNG', 'THƯỢNG TƯỚNG', 'TRUNG TƯỚNG', 'THIẾU TƯỚNG', 'ĐẠI TÁ', 'THƯỢNG TÁ', 'TRUNG TÁ', 'THIẾU TÁ', 'ĐẠI ÚY', 'THƯỢNG ÚY', 'TRUNG ÚY', 'THIẾU ÚY'];
 const COMP = new Set('TÀI SẢN,VẬN TẢI,ĐƯỜNG SẮT,HÀNG HẢI,TIẾP VẬN,MƯU TRƯỞNG,BAN CHỈ,HUY BỘ,CHỈ HUY,THAM MƯU,BỘ ĐỘI,NHÂN DÂN,CÔNG AN,VĂN PHÒNG,THÔNG MINH,KIM THÀNH,DỰ ÁN,TRƯỞNG ĐOÀN,ĐOÀN ĐẠI,ĐẠI BIỂU,QUỐC HỘI,BÍ THƯ,CỬA KHẨU,QUỐC TẾ,BIÊN PHÒNG,KINH DOANH,TUYÊN GIÁO,CÔNG TY,CỔ PHẦN,TỔNG CÔNG,XÂY DỰNG,THƯƠNG MẠI,ĐẦU TƯ,CÔNG TRÌNH,DỊCH VỤ,CÔNG NGHỆ,GIẢI PHÁP,NÔNG NGHIỆP,MÔI TRƯỜNG,VIỆT NAM,TƯ VẤN,TÀI CHÍNH,HẢI QUAN,GIÁM SÁT,QUẢN LÝ,GIÁM ĐỐC,CHỦ TỊCH,HỘI ĐỒNG,QUẢN TRỊ,ỦY VIÊN,BAN CHẤP,THƯỜNG VỤ,TỈNH ỦY,LÀO CAI,BƯU CHÍNH,KẾ TOÁN,THÔNG TIN,PHÓ CHỦ,PHÓ TỔNG,TỔNG GIÁM,ĐẢNG ỦY,MẶT TRẬN,TỔ QUỐC,NGÂN SÁCH,KINH TẾ,HIỆP HỘI,DOANH NGHIỆP,CÁN BỘ,CHUYÊN VIÊN,TRƯỞNG PHÒNG,AN NINH,TRỢ LÝ,THƯỜNG TRỰC,VIỄN THÔNG,QUÂN ĐỘI,CÔNG NGHIỆP'.split(','));
 const BRK = ['CÔNG TY', 'TỔNG CÔNG TY', 'TẬP ĐOÀN', 'SỞ', 'TRUNG TÂM', 'CHI CỤC', 'CHI NHÁNH', 'UBND', 'HĐND', 'TRẠM', 'ĐỒN', 'BAN', 'BỘ', 'ĐOÀN', 'ỦY BAN', 'TỈNH', 'PHƯỜNG', 'XÃ', 'BÁO', 'VIETTEL'];
@@ -111,7 +110,7 @@ const ORG = ['TỔNG CÔNG TY', 'TẬP ĐOÀN', 'CÔNG TY'];
 const okBreak = (w, i) => !COMP.has(w[i - 1] + ' ' + w[i]);
 
 let fk = null, bgCanvas = null;
-const S = { rows: [], seq: 0, scale14: true };
+const S = { rows: [], seq: 0 };
 let DL = null;
 async function getDL() {
   if (DL) return DL;
@@ -123,11 +122,12 @@ getDL();
 function toast(m, ms = 4500) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', ms); }
 
 /* ---------- chuẩn hoá ---------- */
+const tidy = s => { s = String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim().replace(/uỷ/g, 'ủy').replace(/Uỷ/g, 'Ủy').replace(/UỶ/g, 'ỦY'); return s ? s.charAt(0).toLocaleUpperCase('vi') + s.slice(1) : s; };
 const up = s => String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim().toLocaleUpperCase('vi')
   .replace(/UỶ/g, 'ỦY').replace(/ÚY\b/g, 'ÚY').replace(/THUỶ/g, 'THỦY').replace(/HOÀ /g, 'HÒA ').replace(/HOÀ$/g, 'HÒA');
 function classify(who, title) {
   let w = up(who).replace(/^\d+\s*[.)]\s*/, '');
-  title = up(title);
+  title = tidy(title);
   if (/^ĐẠI DIỆN\b/.test(w)) {
     const l1 = /^ĐẠI DIỆN LÃNH ĐẠO\b/.test(w) ? 'ĐẠI DIỆN LÃNH ĐẠO' : 'ĐẠI DIỆN';
     return { l1, l2: w.slice(l1.length).replace(/^[\s\-–:]+/, ''), title, kind: 'rep' };
@@ -135,7 +135,7 @@ function classify(who, title) {
   let pre = null;
   for (const p of ['ĐỒNG CHÍ', 'ĐC.', 'ĐC', 'ÔNG', 'BÀ']) if (w.startsWith(p + ' ')) { pre = p; w = w.slice(p.length + 1).trim(); break; }
   const rk = RANKS.find(r => w.startsWith(r + ' ') || w.startsWith(r.replace('ÚY', 'UÝ') + ' '));
-  if (rk) return { l1: rk, l2: w.slice(rk.length + 1).trim(), title, kind: 'person' };
+  if (rk) return { l1: 'ĐỒNG CHÍ ' + rk, l2: w.slice(rk.length + 1).trim(), title, kind: 'person' };
   if (pre === 'ÔNG' || pre === 'BÀ') return { l1: pre, l2: w, title, kind: 'person' };
   if (pre || title) return { l1: 'ĐỒNG CHÍ', l2: w, title, kind: 'person' };
   return { l1: '', l2: w, title: '', kind: 'org' };
@@ -149,23 +149,23 @@ function parse(text) {
     // mỗi dòng có tab (dán từ Excel) hoặc có " - " / là 1 thẻ; khối 2 dòng không có dấu gạch = tên + chức vụ
     const tabbed = lines.some(l => l.includes('\t'));
     if (tabbed) { for (const l of lines) { const c = l.split('\t').map(x => x.trim()).filter(Boolean); if (c.length) out.push(classify(c[0].match(/^\d+$/) ? c[1] || '' : c[0], c[0].match(/^\d+$/) ? c.slice(2).join(' ') : c.slice(1).join(' '))); } continue; }
-    if (lines.length === 2 && !/\s[-–]\s/.test(lines[0])) { out.push(classify(lines[0], lines[1])); continue; }
-    for (const l of lines) {
+    const HEAD = /^(\d+\s*[.)]\s*)?(đồng chí|đc\.?|ông|bà|đại diện|(đại|thượng|trung|thiếu)\s+(tướng|tá|úy|uý)|công ty|tổng công ty|ban |ủy ban|uỷ ban|thường trực)(?=[\s,.:]|$)/i;
+    for (let k = 0; k < lines.length; k++) {
+      const l = lines[k], nx = lines[k + 1];
       const m = l.match(/^(.*?)\s[-–]\s(.*)$/);
-      let who = l, title = '';
-      if (m && !/^\s*(đại diện)/i.test(l)) { who = m[1]; title = m[2]; }
-      else if (!m) {
-        const c = l.match(/^((?:đồng chí\s+)?(?:(?:đại|thượng|trung|thiếu)\s+(?:tướng|tá|úy|uý)\s+)?(?:ông\s+|bà\s+)?[^,]+?),\s*(.+)$/i);
-        if (c && /^(đồng chí|ông|bà|đại|thượng|trung|thiếu)\b/i.test(l)) { who = c[1]; title = c[2]; }
-      }
-      out.push(classify(who, title));
+      if (m && !/^\s*(đại diện)/i.test(l)) { out.push(classify(m[1], m[2])); continue; }
+      if (nx && !HEAD.test(nx) && !/\s[-–]\s/.test(l) && /^(\d+\s*[.)]\s*)?(đồng chí|đc|ông|bà|(đại|thượng|trung|thiếu)\s+(tướng|tá|úy|uý))(?=[\s,.:]|$)/i.test(l)) { out.push(classify(l, nx)); k++; continue; }
+      const c = l.match(/^((?:đồng chí\s+)?(?:(?:đại|thượng|trung|thiếu)\s+(?:tướng|tá|úy|uý)\s+)?(?:ông\s+|bà\s+)?[^,]+?),\s*(.+)$/i);
+      if (c && /^(đồng chí|ông|bà|đại|thượng|trung|thiếu)(?=[\s,.:]|$)/i.test(l) && !/^đại diện/i.test(l)) { out.push(classify(c[1], c[2])); continue; }
+      out.push(classify(l, ''));
     }
   }
   return out;
 }
 
 /* ---------- bố cục (giống bản đã duyệt) ---------- */
-const width = (s, z, tc) => { const r = fk.layout(s); return r.advanceWidth / fk.unitsPerEm * z + tc * ([...s].length - 1); };
+const AW = new Map();
+const width = (s, z, tc) => { let w = 0; for (const ch of s) { const cp = ch.codePointAt(0); if (!AW.has(cp)) AW.set(cp, fk.glyphForCodePoint(cp).advanceWidth); w += AW.get(cp); } return w / fk.unitsPerEm * z + tc * ([...s].length - 1); };
 function layout(r) {
   const W = width, CAP = (fk['OS/2'].capHeight || fk.capHeight) / fk.unitsPerEm;
   const out = [], notes = [];
@@ -187,37 +187,26 @@ function layout(r) {
   if (l2.length === 1) out.push({ t: l2[0], size: s2, tc: 0, y: L2.y, cx: L2.cx });
   else { const g = s2 * 1.18; l2.forEach((t, i) => out.push({ t, size: s2, tc: 0, cx: L2.cx, y: yc - CAP * s2 / 2 + g / 2 - i * g })); }
   if (r.title) {
-    const k = S.scale14 ? 1.4 : 1, TS = T.size * k, TC = T.tc * k;
-    let t = r.title.replace(/\|/g, ' '), tl = null;
+    const TS = T.size, TC = T.tc, t = r.title.replace(/\|/g, ' '), U = t.toLocaleUpperCase('vi');
+    let tl = null;
     if (r.title.includes('|')) tl = r.title.split('|');
-    if (!tl) {
-      const dm = [...t.matchAll(/\s+-\s+/g)].reverse().find(m => ORG.some(o => t.slice(m.index + m[0].length).startsWith(o)));
-      if (dm) tl = [t.slice(0, dm.index), t.slice(dm.index + dm[0].length)];
-      else { const i = t.lastIndexOf(' TẬP ĐOÀN '); if (i > 0) tl = [t.slice(0, i), t.slice(i + 1)]; }
-    }
     if (!tl && W(t, TS, TC) > T.max) {
-      const ds = [...t.matchAll(/ - /g)].map(m => [t.slice(0, m.index), t.slice(m.index + 3)]).map(p => ({ p, m: Math.max(W(p[0], TS, TC), W(p[1], TS, TC)) })).filter(x => x.m <= T.max * 1.12).sort((a, b) => a.m - b.m);
-      if (ds.length) tl = ds[0].p;
-    }
-    if (!tl) {
-      if (W(t, TS, TC) <= T.max) tl = [t];
-      else {
-        const w = t.split(' '); let best = null, pref = null;
-        for (let i = 1; i < w.length; i++) {
-          if (!okBreak(w, i)) continue;
-          const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '), m = Math.max(W(a, TS, TC), W(b, TS, TC));
-          if (!best || m < best.m) best = { m, r: [a, b] };
-          if ((a.endsWith(',') || BRK.some(o => b.startsWith(o + ' '))) && m <= T.max * 1.12 && (!pref || m < pref.m)) pref = { m, r: [a, b] };
-        }
-        tl = (pref || best || { r: [t] }).r;
+      const w = t.split(' '), wu = U.split(' '); let best = null, pref = null;
+      for (let i = 1; i < w.length; i++) {
+        if (!okBreak(wu, i)) continue;
+        const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '), bu = wu.slice(i).join(' ');
+        const m = Math.max(W(a, TS, TC), W(b, TS, TC));
+        if (!best || m < best.m) best = { m, r: [a, b] };
+        if ((a.endsWith(',') || ORG.concat(BRK).some(o => bu.startsWith(o + ' '))) && m <= T.max && (!pref || m < pref.m)) pref = { m, r: [a, b] };
       }
+      tl = (pref || best || { r: [t] }).r;
     }
-    tl = tl.map(x => x.trim()).filter(Boolean).slice(0, 3);
+    if (!tl) tl = [t];
+    tl = tl.map(x => x.trim().replace(/^-\s*/, '')).filter(Boolean).slice(0, 3);
     let ts = TS; const mw = Math.max(...tl.map(x => W(x, ts, TC)));
     if (mw > T.max) { ts *= T.max / mw; notes.push('Chức vụ thu nhỏ'); }
-    const mid = (T.ys[0] + T.ys[1]) / 2, gap = (T.ys[0] - T.ys[1]) * ts / T.size;
-    const ys = tl.map((_, i) => mid + gap * ((tl.length - 1) / 2 - i));
-    tl.forEach((x, i) => out.push({ t: x, size: ts, tc: TC, cx: T.cx, y: ys[i] }));
+    const gap = ts * 1.3;
+    tl.forEach((x, i) => out.push({ t: x, size: ts, tc: TC, cx: T.cx, y: T.y + gap * ((tl.length - 1) / 2 - i) }));
   } else if (out.length) {
     const top = Math.max(...out.map(o => o.y + CAP * o.size)), bottom = Math.min(...out.map(o => o.y));
     const sh = PH / 2 - (top + bottom) / 2; out.forEach(o => o.y += sh);
@@ -267,7 +256,7 @@ function render() {
     d.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
       const f = inp.dataset.f;
       if (f === 'qty') r.qty = Math.max(1, +inp.value || 1);
-      else { r[f] = up(inp.value).replace(/\s*\|\s*/g, '|'); if (f === 'l1') r.kind = r.l1 ? (/^ĐẠI DIỆN/.test(r.l1) ? 'rep' : 'person') : 'org'; }
+      else { r[f] = (f === 'title' ? tidy(inp.value) : up(inp.value)).replace(/\s*\|\s*/g, '|'); if (f === 'l1') r.kind = r.l1 ? (/^ĐẠI DIỆN/.test(r.l1) ? 'rep' : 'person') : 'org'; }
       render();
     }));
     d.querySelector('.x').addEventListener('click', () => { S.rows.splice(i, 1); render(); });
@@ -282,7 +271,6 @@ $('#add').addEventListener('click', () => {
   document.querySelector('#s2').scrollIntoView({ behavior: 'smooth' });
 });
 $('#clear').addEventListener('click', () => { if (S.rows.length && !$('#clear').dataset.sure) { $('#clear').dataset.sure = 1; $('#clear').textContent = 'Bấm lần nữa để xoá hết'; setTimeout(() => { delete $('#clear').dataset.sure; $('#clear').textContent = 'Xoá hết'; }, 3000); return; } S.rows = []; render(); });
-$('#sc').addEventListener('change', e => { S.scale14 = e.target.checked; render(); });
 $('#ex').addEventListener('click', () => { $('#inp').value = 'Đại tá Nguyễn Anh Tuấn\nPhó Chánh Văn phòng Tập đoàn Công nghiệp - Viễn thông Quân đội\n\nĐồng chí Nguyễn Thành Sinh - Phó Chủ tịch UBND tỉnh Lào Cai\nÔng Nguyễn Văn Lập - Phó Tổng Giám đốc Vietcombank\nĐại diện Công ty Quản lý tài sản Viettel\nCông ty Cổ phần Vận tải Đường sắt'; });
 
 /* ---------- xuất ---------- */
